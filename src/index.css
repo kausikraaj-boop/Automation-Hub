@@ -1,0 +1,322 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-graphite: #07080A;
+  --color-slate-panel: #111318;
+  --color-slate-elevated: #181B22;
+  --color-slate-border: #22262F;
+  --color-electric-orange: #FF9F1C;
+  --color-electric-orange-hover: #FFB142;
+  --color-signal-cyan: #38BDF8;
+  --color-ink-primary: #F4F7FB;
+  --color-ink-secondary: #9BA1AE;
+}
+
+@layer base {
+  html {
+    background-color: #07080A;
+    color: #F4F7FB;
+    color-scheme: dark;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #07080A;
+    color: #F4F7FB;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Subtle engineering drafting grid on true obsidian */
+.bg-engineering-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-engineering-grid-dense {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.036) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.036) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Custom sleek scrollbars for IDEs and panels */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #07080A;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #22262F;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #323846;
+}
+
+/*
+ * Logic Core & Industrial Signal Flow Animations
+ * Deliberately slow, smooth, deterministic CSS loops on fixed tracks.
+ * Zero flicker, zero abrupt resets, zero random shifts.
+ */
+@keyframes logic-core-breathe {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.88;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes logic-ring-drift {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -176;
+  }
+}
+
+@keyframes logic-ring-drift-reverse {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 132;
+  }
+}
+
+@keyframes signal-dash-slow {
+  0% {
+    stroke-dashoffset: 64;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes signal-dash-medium {
+  0% {
+    stroke-dashoffset: 48;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes motor-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes belt-scroll {
+  0% {
+    stroke-dashoffset: 32;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes core-scan-sweep {
+  0%, 100% {
+    transform: translateY(-20px);
+    opacity: 0.12;
+  }
+  50% {
+    transform: translateY(20px);
+    opacity: 0.6;
+  }
+}
+
+@keyframes core-node-pulse {
+  0%, 100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes workpiece-glide {
+  0% {
+    transform: translateX(0px);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  44% {
+    transform: translateX(132px);
+    opacity: 1;
+  }
+  56% {
+    transform: translateX(132px);
+    opacity: 1;
+  }
+  92% {
+    transform: translateX(268px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(282px);
+    opacity: 0;
+  }
+}
+
+@keyframes actuator-extend {
+  0%, 42%, 62%, 100% {
+    transform: translateY(0px);
+  }
+  50%, 55% {
+    transform: translateY(18px);
+  }
+}
+
+@keyframes sensor-detect-glow {
+  0%, 36%, 64%, 100% {
+    opacity: 0.18;
+  }
+  44%, 56% {
+    opacity: 0.95;
+  }
+}
+
+.anim-logic-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: logic-core-breathe 8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.anim-logic-ring {
+  animation: logic-ring-drift 12s linear infinite;
+}
+
+.anim-logic-ring-rev {
+  animation: logic-ring-drift-reverse 16s linear infinite;
+}
+
+.anim-signal-slow {
+  animation: signal-dash-slow 3.2s linear infinite;
+}
+
+.anim-signal-medium {
+  animation: signal-dash-medium 1.6s linear infinite;
+}
+
+.anim-motor-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: motor-spin-slow 2.2s linear infinite;
+}
+
+.anim-motor-spin-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: motor-spin-slow 4.8s linear infinite;
+}
+
+.anim-belt-scroll {
+  animation: belt-scroll 1.2s linear infinite;
+}
+
+.anim-belt-scroll-slow {
+  animation: belt-scroll 2.8s linear infinite;
+}
+
+.anim-core-sweep {
+  animation: core-scan-sweep 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.anim-core-node-1 {
+  animation: core-node-pulse 6s ease-in-out 0s infinite;
+}
+.anim-core-node-2 {
+  animation: core-node-pulse 6s ease-in-out 1.5s infinite;
+}
+.anim-core-node-3 {
+  animation: core-node-pulse 6s ease-in-out 3s infinite;
+}
+.anim-core-node-4 {
+  animation: core-node-pulse 6s ease-in-out 4.5s infinite;
+}
+
+.anim-workpiece {
+  animation: workpiece-glide 10s cubic-bezier(0.42, 0, 0.28, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.anim-actuator {
+  animation: actuator-extend 10s ease-in-out infinite;
+  will-change: transform;
+}
+
+.anim-sensor-detect {
+  animation: sensor-detect-glow 10s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-logic-breathe,
+  .anim-logic-ring,
+  .anim-logic-ring-rev,
+  .anim-signal-slow,
+  .anim-signal-medium,
+  .anim-motor-spin,
+  .anim-motor-spin-slow,
+  .anim-belt-scroll,
+  .anim-belt-scroll-slow,
+  .anim-core-sweep,
+  .anim-core-node-1,
+  .anim-core-node-2,
+  .anim-core-node-3,
+  .anim-core-node-4,
+  .anim-workpiece,
+  .anim-actuator,
+  .anim-sensor-detect {
+    animation: none !important;
+  }
+}
+
+/* CodeMirror 6 container alignment */
+.cm-editor {
+  height: 100%;
+  font-family: var(--font-mono) !important;
+  font-size: 13px;
+  line-height: 1.6;
+  outline: none !important;
+}
+
+.cm-scroller {
+  overflow: auto;
+  font-family: var(--font-mono) !important;
+}

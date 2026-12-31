@@ -1,0 +1,51 @@
+export interface GlossaryTerm {
+  term: string;
+  category: 'PLC' | 'Programming' | 'Sensors & Actuators' | 'HMI & SCADA' | 'Networks' | 'Motors & VFD' | 'Safety';
+  definition: string;
+  example?: string;
+}
+
+export const GLOSSARY_TERMS: GlossaryTerm[] = [
+  { term: 'Actuator', category: 'Sensors & Actuators', definition: 'A device that converts electrical, pneumatic, or hydraulic energy into physical motion (e.g., motor, solenoid valve, cylinder).' },
+  { term: 'Affinity Laws', category: 'Motors & VFD', definition: 'Physical relationships for centrifugal pumps and fans stating that flow scales with speed, head with speed², and power with speed³.' },
+  { term: 'Analog I/O', category: 'PLC', definition: 'Continuous PLC input/output signals (commonly 4–20 mA or 0–10 V) representing variable quantities like pressure, level, or temperature.' },
+  { term: 'CASE Statement', category: 'Programming', definition: 'A Structured Text multi-way branch instruction that matches an integer expression against discrete labels or ranges.' },
+  { term: 'Closed-Loop Control', category: 'PLC', definition: 'A control strategy that measures the actual process output with a sensor and adjusts the actuator to minimize error against a setpoint.' },
+  { term: 'Coil', category: 'Programming', definition: 'A Ladder Logic output instruction—standard ( ), SET (S), or RESET (R)—that writes a boolean value to a Q or M memory bit.' },
+  { term: 'Contactor', category: 'Motors & VFD', definition: 'A heavy-duty electrically controlled switch with arc suppression designed to switch high-current loads like three-phase motors.' },
+  { term: 'CTD (Count Down)', category: 'Programming', definition: 'An IEC counter that decrements CV on each rising edge of CD from preset PV and sets Q TRUE when CV reaches 0.' },
+  { term: 'CTU (Count Up)', category: 'Programming', definition: 'An IEC counter that increments CV on each rising edge of CU and sets Q TRUE when CV ≥ PV.' },
+  { term: 'DC Bus', category: 'Motors & VFD', definition: 'The capacitor-filtered direct-current intermediate stage inside a VFD between the rectifier and the PWM inverter.' },
+  { term: 'Deadband (Hysteresis)', category: 'PLC', definition: 'A neutral zone between turn-ON and turn-OFF thresholds preventing rapid actuator chattering around a setpoint.' },
+  { term: 'DOL (Direct-On-Line)', category: 'Motors & VFD', definition: 'The simplest motor starter method, connecting full mains voltage directly across the motor windings via a contactor and overload relay.' },
+  { term: 'Faceplate', category: 'HMI & SCADA', definition: 'A standardized, reusable HMI popup providing mode, command, status, and fault diagnostics for a class of equipment.' },
+  { term: 'Function Block (FB)', category: 'Programming', definition: 'A reusable IEC 61131-3 code unit (such as TON or CTU) that retains internal instance memory across PLC scan cycles.' },
+  { term: 'GSDML', category: 'Networks', definition: 'An XML device description file supplied by vendors so a PROFINET controller understands a field device’s I/O structure.' },
+  { term: 'Heartbeat', category: 'Networks', definition: 'A periodically toggling bit or incrementing counter exchanged between controllers or HMIs to detect communication loss.' },
+  { term: 'Historian', category: 'HMI & SCADA', definition: 'A specialized time-series database engineered to compress, store, and query billions of timestamped industrial tag values.' },
+  { term: 'HMI', category: 'HMI & SCADA', definition: 'Human-Machine Interface—a local industrial touchscreen or terminal letting operators monitor and control a machine.' },
+  { term: 'IEC 61131-3', category: 'Programming', definition: 'The international standard defining PLC programming languages: Ladder Diagram (LD), Structured Text (ST), FBD, and SFC.' },
+  { term: 'Inductive Sensor', category: 'Sensors & Actuators', definition: 'A non-contact proximity switch that detects conductive metallic targets using a high-frequency electromagnetic field.' },
+  { term: 'Interlock', category: 'Safety', definition: 'Software, electrical, or mechanical logic ensuring two conflicting or unsafe machine states cannot occur simultaneously.' },
+  { term: 'ISA-101', category: 'HMI & SCADA', definition: 'An industry standard for high-performance HMI design emphasizing neutral backgrounds and color-by-exception for alarms.' },
+  { term: 'ISA-18.2', category: 'HMI & SCADA', definition: 'A lifecycle standard for alarm rationalization, prioritization, and reducing operator alarm fatigue.' },
+  { term: 'Ladder Logic (LD)', category: 'Programming', definition: 'A graphical PLC language modeled after relay schematic diagrams, with vertical power rails and horizontal rungs.' },
+  { term: 'Latch (Seal-In)', category: 'Programming', definition: 'A parallel holding contact of an output coil that keeps a rung energized after a momentary Start pushbutton is released.' },
+  { term: 'Modbus RTU / TCP', category: 'Networks', definition: 'A widely adopted open industrial protocol running over RS-485 serial (RTU) or Ethernet TCP port 502 (TCP).' },
+  { term: 'NC Contact (—|/|—)', category: 'Programming', definition: 'A Normally Closed Ladder instruction that passes virtual power when the referenced bit is FALSE (0).' },
+  { term: 'NO Contact (—| |—)', category: 'Programming', definition: 'A Normally Open Ladder instruction that passes virtual power when the referenced bit is TRUE (1).' },
+  { term: 'OPC UA', category: 'Networks', definition: 'Open Platform Communications Unified Architecture—a secure, encrypted, vendor-neutral industrial data exchange standard.' },
+  { term: 'Photoelectric Sensor', category: 'Sensors & Actuators', definition: 'An optical sensor using a transmitter and receiver (through-beam, retro-reflective, or diffuse) to detect objects at distance.' },
+  { term: 'PLC', category: 'PLC', definition: 'Programmable Logic Controller—a ruggedized real-time industrial computer that executes deterministic control logic.' },
+  { term: 'PROFIBUS', category: 'Networks', definition: 'A deterministic serial fieldbus standard used in factory automation (DP, up to 12 Mbps) and process automation (PA).' },
+  { term: 'PROFINET', category: 'Networks', definition: 'An Industrial Ethernet standard providing real-time cyclic I/O exchange between controllers and field devices.' },
+  { term: 'RTU', category: 'HMI & SCADA', definition: 'Remote Terminal Unit—a rugged field telemetry controller designed for geographically dispersed SCADA sites.' },
+  { term: 'SCADA', category: 'HMI & SCADA', definition: 'Supervisory Control and Data Acquisition—a plant- or enterprise-wide platform for monitoring, control, alarming, and logging.' },
+  { term: 'Scan Cycle', category: 'PLC', definition: 'The continuous loop a PLC executes: read inputs, run user program, update outputs, and perform diagnostics.' },
+  { term: 'STO (Safe Torque Off)', category: 'Safety', definition: 'A certified hardware drive input that removes gate-drive power from VFD IGBTs so a motor cannot generate torque during an emergency.' },
+  { term: 'Structured Text (ST)', category: 'Programming', definition: 'A high-level, text-based IEC 61131-3 PLC language suited for math, loops, and CASE state machines.' },
+  { term: 'TOF (Off-Delay Timer)', category: 'Programming', definition: 'An IEC timer that turns Q TRUE immediately and keeps Q TRUE for preset PT after input IN turns FALSE.' },
+  { term: 'TON (On-Delay Timer)', category: 'Programming', definition: 'An IEC timer that waits for input IN to stay TRUE continuously for preset PT before turning Q TRUE.' },
+  { term: 'VFD', category: 'Motors & VFD', definition: 'Variable Frequency Drive—a power electronics controller that adjusts AC motor speed and torque by varying output frequency and voltage.' },
+  { term: 'Watchdog Timer', category: 'Safety', definition: 'A hardware/firmware safety timer inside a PLC that faults the processor if a program scan hangs past its allowed duration.' },
+];

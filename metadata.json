@@ -1,0 +1,6 @@
+{
+  "name": "AUTOMATION HUB",
+  "description": "Industrial automation learning platform and virtual PLC laboratory featuring Ladder Logic and Structured Text IDEs, eight structured modules, interactive plant simulations, practical projects, quizzes, and a student dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

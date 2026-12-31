@@ -1,0 +1,253 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Global Default-Deny Safety Net (Must Remain First)
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Helper Functions (Zero-Trust / ABAC Primitives)
+    // ===============================================================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidOptionalScore(scores, key) {
+      return !(key in scores) || (scores[key] is number && scores[key] >= 0 && scores[key] <= 100);
+    }
+
+    function isValidQuizScores(scores) {
+      return scores is map
+        && scores.keys().hasOnly([
+          'quiz-automation-fundamentals',
+          'quiz-plc-fundamentals',
+          'quiz-ladder-logic',
+          'quiz-structured-text',
+          'quiz-hmi',
+          'quiz-scada',
+          'quiz-industrial-comm',
+          'quiz-vfd-motor-control'
+        ])
+        && isValidOptionalScore(scores, 'quiz-automation-fundamentals')
+        && isValidOptionalScore(scores, 'quiz-plc-fundamentals')
+        && isValidOptionalScore(scores, 'quiz-ladder-logic')
+        && isValidOptionalScore(scores, 'quiz-structured-text')
+        && isValidOptionalScore(scores, 'quiz-hmi')
+        && isValidOptionalScore(scores, 'quiz-scada')
+        && isValidOptionalScore(scores, 'quiz-industrial-comm')
+        && isValidOptionalScore(scores, 'quiz-vfd-motor-control');
+    }
+
+    function isValidSlugList(items, maxLen) {
+      return items is list
+        && items.size() <= maxLen
+        && (
+          items.size() == 0
+          || (
+            items[0] is string
+            && items[0].size() >= 1
+            && items[0].size() <= 60
+            && items[0].matches('^[a-z0-9_\\-]+$')
+          )
+        );
+    }
+
+    function isValidUserProgress(data) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'completedLessonIds',
+          'completedChallengeIds',
+          'quizBestScores',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'learnerTitle',
+          'completedLessonIds',
+          'completedChallengeIds',
+          'quizBestScores',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 80
+        && (!('learnerTitle' in data) || (data.learnerTitle is string && data.learnerTitle.size() <= 60))
+        && isValidSlugList(data.completedLessonIds, 80)
+        && isValidSlugList(data.completedChallengeIds, 20)
+        && isValidQuizScores(data.quizBestScores)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRungList(items) {
+      return items is list
+        && items.size() <= 40
+        && (items.size() == 0 || items[0] is map);
+    }
+
+    function isValidPlcProgram(data, programId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'name',
+          'language',
+          'description',
+          'plantScene',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'name',
+          'language',
+          'description',
+          'plantScene',
+          'code',
+          'rungs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == programId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 100
+        && data.description is string
+        && data.description.size() <= 240
+        && data.language in ['ladder', 'st']
+        && data.plantScene in ['motor', 'conveyor', 'traffic', 'tank', 'bottle', 'sorter', 'sequence']
+        && (
+          (data.language == 'st'
+            && ('code' in data)
+            && data.code is string
+            && data.code.size() <= 32768
+            && !('rungs' in data))
+          || (data.language == 'ladder'
+            && ('rungs' in data)
+            && isValidRungList(data.rungs)
+            && !('code' in data))
+        )
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection: /users/{userId}
+    // Private learner progress (no PII stored; owner-only get/create/update)
+    // ===============================================================
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProgress(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProgress(incoming())
+        && (
+          // Action: Sync learning progress & display name
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'learnerTitle',
+            'completedLessonIds',
+            'completedChallengeIds',
+            'quizBestScores',
+            'updatedAt'
+          ])
+        )
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if false;
+
+      // =============================================================
+      // Subcollection: /users/{userId}/programs/{programId}
+      // Owner-only saved Ladder Logic and Structured Text programs
+      // =============================================================
+      match /programs/{programId} {
+        allow get: if isValidId(userId)
+          && isValidId(programId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow list: if isValidId(userId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(programId)
+          && isOwner(userId)
+          && isValidPlcProgram(incoming(), programId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isValidId(userId)
+          && isValidId(programId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid
+          && isValidPlcProgram(incoming(), programId)
+          && (
+            // Action: Edit saved PLC program
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name',
+              'description',
+              'plantScene',
+              'code',
+              'rungs',
+              'updatedAt'
+            ])
+          )
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().language == existing().language
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow delete: if isValidId(userId)
+          && isValidId(programId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "entities": {
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Private learning progress and non-sensitive display profile for an authenticated learner. No email or PII is stored here.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Learner display name shown in the navigation bar.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "learnerTitle": {
+          "type": "string",
+          "description": "Optional self-selected engineering discipline label (non-privileged).",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "completedLessonIds": {
+          "type": "array",
+          "description": "Bounded list (max 80) of completed lesson IDs across the 8 industrial automation modules."
+        },
+        "completedChallengeIds": {
+          "type": "array",
+          "description": "Bounded list (max 20) of verified PLC programming challenge IDs."
+        },
+        "quizBestScores": {
+          "type": "object",
+          "description": "Map of module quiz IDs to best percentage score (0-100)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp recorded when the learner progress document is created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp recorded on every progress update."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "completedLessonIds",
+        "completedChallengeIds",
+        "quizBestScores",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedPlcProgram": {
+      "title": "SavedPlcProgram",
+      "description": "Owner-only saved Ladder Logic or IEC 61131-3 Structured Text PLC program stored as native Firestore fields.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Program document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Authentication UID of the program owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display title of the PLC program.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "language": {
+          "type": "string",
+          "description": "PLC programming language for this saved program.",
+          "enum": ["ladder", "st"]
+        },
+        "description": {
+          "type": "string",
+          "description": "Short summary of the PLC program.",
+          "minLength": 0,
+          "maxLength": 240
+        },
+        "plantScene": {
+          "type": "string",
+          "description": "Associated virtual plant visualization scene.",
+          "enum": ["motor", "conveyor", "traffic", "tank", "bottle", "sorter", "sequence"]
+        },
+        "code": {
+          "type": "string",
+          "description": "Raw IEC 61131-3 Structured Text source code (for ST programs).",
+          "minLength": 0,
+          "maxLength": 32768
+        },
+        "rungs": {
+          "type": "array",
+          "description": "Native list (max 40) of Ladder Logic rung objects (for Ladder programs)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp recorded when the program is created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp recorded on every program update."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "language",
+        "description",
+        "plantScene",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProgress"
+      },
+      "description": "Owner-only learner progress document keyed by Firebase Auth UID. Listing and deletion are denied."
+    },
+    "/users/{userId}/programs/{programId}": {
+      "schema": {
+        "$ref": "#/entities/SavedPlcProgram"
+      },
+      "description": "Owner-only saved Ladder Logic and Structured Text programs. Queries must filter by ownerId == request.auth.uid."
+    }
+  }
+}
